@@ -1,11 +1,14 @@
 import express, {Request, Response, NextFunction } from "express";
 import { errorHandler } from "./middleware/error";
 import { AppError } from "./utils/AppError";
+import authRoutes from "./modules/auth/auth.route";
  
 
 const app = express();
 
 app.use(express.json());
+
+app.use('/api/v1/auth',authRoutes)
 
 app.use((req: Request, res: Response, next:NextFunction) => {
     next(new AppError(404, "Route not found"));

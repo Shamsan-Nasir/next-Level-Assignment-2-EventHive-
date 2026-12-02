@@ -16,5 +16,8 @@ router.post(
 );
 router.get('/',validate(eventSearchSchema, "query"),eventController.getAllEvents);
 router.get("/:id",validate(eventIdSchema, "params"),eventController.getEventById);
+router.patch("/:id",authenticate,validate(eventIdSchema, "params"),validate(updateEventSchema),eventController.updateEvent);
+router.delete("/:id",authenticate,validate(eventIdSchema, "params"),eventController.deleteEvent)
+
 
 export default router;

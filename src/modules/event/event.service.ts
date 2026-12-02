@@ -57,3 +57,144 @@ export const getEventById = async (id: number) => {
 
     return result.rows[0];
 };
+
+
+export const updateEvent = async (id: number,userId: number,role: string,data: UpdateEventInput) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const eventResult = await client.query(
+            `SELECT * FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [id]
+        );
+
+        const event = eventResult.rows[0];
+
+        if (!event) {
+            throw new AppError(404, "Event not found");
+        }
+
+        if (
+            role !== "organizer" ||
+            event.organizer_id !== userId
+        ) {
+            throw new AppError(403, "You do not own this event");
+        }
+
+        const fields = ["title","description","category","date","location","total_seats","price"] as const;
+
+        const updates: string[] = [];
+        const values: (string | number)[] = [];
+
+        for (const field of fields) {
+            const value = data[field];
+
+            if (value !== undefined) {
+                values.push(value);
+                updates.push(`${field} = $${values.length}`);
+            }
+        }
+
+        if (data.total_seats !== undefined) {
+            const bookingResult = await client.query(
+                `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+                 FROM bookings
+                 WHERE event_id = $1
+                 AND status = $2`,
+                [id, "confirmed"]
+            );
+
+            const sold = Number(bookingResult.rows[0].sold);
+
+            if (data.total_seats < sold) {
+                throw new AppError(400,"Total seats cannot be lower than tickets already sold");
+            }
+
+            const availableSeats = data.total_seats - sold;
+
+            values.push(availableSeats);
+
+            updates.push(
+                `available_seats = $${values.length}`
+            );
+        }
+
+        updates.push("updated_at = NOW()");
+
+        values.push(id);
+
+        const result = await client.query(
+            `UPDATE events
+             SET ${updates.join(", ")}
+             WHERE id = $${values.length}
+             RETURNING *`,
+            values
+        );
+
+        await client.query("COMMIT");
+
+        return result.rows[0];
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
+
+export const deleteEvent = async (id: number,userId: number,role: string): Promise<void> => {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const event = await client.query(
+            `SELECT * FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [id]
+        );
+
+        const eventExists = event.rows[0];
+
+        if (!eventExists) {
+            throw new AppError(404, "Event not found");
+        }
+
+        if (
+            role !== "organizer" ||
+            eventExists.organizer_id !== userId
+        ) {
+            throw new AppError(403, "You do not own this event");
+        }
+
+        const bookingResult = await client.query(
+            `SELECT id FROM bookings
+             WHERE event_id = $1
+             AND status = $2
+             LIMIT 1`,
+            [id, "confirmed"]
+        );
+
+        if (bookingResult.rows.length > 0) {
+            throw new AppError(400, "Cannot delete an event with confirmed bookings");
+        }
+
+        await client.query(
+            `DELETE FROM events WHERE id = $1`,
+            [id]
+        );
+
+        await client.query("COMMIT");
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};

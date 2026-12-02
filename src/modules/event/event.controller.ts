@@ -38,3 +38,30 @@ export const getEventById = async (req: Request,res: Response,next:NextFunction)
         next(error)
     }
 };
+export const updateEvent = async (req: Request,res: Response,next:NextFunction): Promise<void> => {
+    
+    try{
+    const { id } = res.locals.params;
+
+    const data: UpdateEventInput = res.locals.body;
+
+    const event = await eventService.updateEvent(id,req.user!.id,req.user!.role,data);
+
+    response(res, 200, "Event updated successfully", event);
+    } catch (error){
+        next(error)
+    }
+};
+
+export const deleteEvent = async (req: Request,res: Response,next:NextFunction): Promise<void> => {
+    
+    try{
+    const { id } = res.locals.params;
+
+    await eventService.deleteEvent(id,req.user!.id,req.user!.role);
+
+    response(res, 200, "Event deleted successfully", null);
+    } catch (error){
+        next(error)
+    }
+};

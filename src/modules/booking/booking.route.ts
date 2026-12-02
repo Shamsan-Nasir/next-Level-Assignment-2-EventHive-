@@ -7,7 +7,8 @@ import {createBookingSchema,bookingIdSchema} from "./booking.validation";
 const router = Router();
 
 router.post("/",authenticate,validate(createBookingSchema),bookingController.createBooking);
-router.post("/",authenticate,validate(createBookingSchema),bookingController.createBooking);
-router.post("/",authenticate,validate(createBookingSchema),bookingController.createBooking);
+router.get("/",authenticate,bookingController.getUserBookings);
+router.patch("/:id/cancel",authenticate,validate(bookingIdSchema, "params"),bookingController.cancelBooking);
+
 
 export default router;

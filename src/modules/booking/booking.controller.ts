@@ -15,3 +15,32 @@ export const createBooking = async (req: Request,res: Response, next:NextFunctio
     }
 
 };
+
+export const getUserBookings = async (req: Request,res: Response,next:NextFunction): Promise<void> => {
+    try {
+        const bookings = await bookingService.getUserBookings(req.user!.id);
+
+        response(res,200,"Bookings retrieved successfully",bookings);
+    } catch (error) {
+        next(error)
+    }
+    
+
+};
+
+
+
+
+export const cancelBooking = async (req: Request,res: Response, next:NextFunction): Promise<void> => {
+
+    try {
+        const { id } = res.locals.params;
+        const booking = await bookingService.cancelBooking(id,req.user!.id  );
+
+
+        response(res,200,"Booking cancelled successfully",booking);
+    } catch (error) {
+        next(error)
+    }
+
+};

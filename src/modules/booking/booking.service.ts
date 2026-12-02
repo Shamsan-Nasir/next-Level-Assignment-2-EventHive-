@@ -83,7 +83,7 @@ export const getUserBookings = async (userId: number) => {
 
 
 
-export const cancelBooking = async (id: number,userId: number) => {
+export const bookingCancel = async (id: number, userId: number) => {
     const client = await pool.connect();
 
     try {
@@ -96,13 +96,13 @@ export const cancelBooking = async (id: number,userId: number) => {
             [id]
         );
 
-        const initialBooking = initialResult.rows[0];
+        const booked = initialResult.rows[0];
 
-        if (!initialBooking) {
+        if (!booked) {
             throw new AppError(404, "Booking not found");
         }
 
-        if (initialBooking.attendee_id !== userId) {
+        if (booked.attendee_id !== userId) {
             throw new AppError(403,"You do not own this booking");
         
         }
@@ -111,7 +111,7 @@ export const cancelBooking = async (id: number,userId: number) => {
             `SELECT * FROM events
              WHERE id = $1
              FOR UPDATE`,
-            [initialBooking.event_id]
+            [booked.event_id]
         );
 
         const event = eventResult.rows[0];
@@ -167,6 +167,7 @@ export const cancelBooking = async (id: number,userId: number) => {
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
+        
     } finally {
         client.release();
     }

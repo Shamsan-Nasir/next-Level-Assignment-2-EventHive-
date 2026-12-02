@@ -33,7 +33,7 @@ export const getEventById = async (req: Request,res: Response,next:NextFunction)
         const { id } = res.locals.params;
         const events = await eventService.getEventById(id)
 
-        response(res, 200, "Events retrieved successfully", events);
+        response(res, 200, "Event retrieved successfully", events);
     } catch (error){
         next(error)
     }

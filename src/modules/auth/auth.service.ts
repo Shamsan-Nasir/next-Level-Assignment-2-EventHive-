@@ -54,7 +54,7 @@ export const Login = async (data: LoginInput ) => {
     let user = result.rows[0]
     let hashed = result.rows[0].password  
 
-    let passwordCheck = bcrypt.compare(hashed,password)
+    let passwordCheck = await bcrypt.compare(password,hashed)
 
     if (!passwordCheck){
         throw new AppError(401,"Invalid email or password")

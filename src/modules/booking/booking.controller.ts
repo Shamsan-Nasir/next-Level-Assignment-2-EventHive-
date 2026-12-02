@@ -35,7 +35,7 @@ export const cancelBooking = async (req: Request,res: Response, next:NextFunctio
 
     try {
         const { id } = res.locals.params;
-        const booking = await bookingService.cancelBooking(id,req.user!.id  );
+        const booking = await bookingService.bookingCancel(id,req.user!.id  );
 
 
         response(res,200,"Booking cancelled successfully",booking);

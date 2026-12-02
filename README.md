@@ -7,7 +7,7 @@ The main goal of this project is to manage ticket availability properly and make
 ## Project links
 
 - Live API: https://next-level-assignment-2-eventhive.onrender.com
-- Interview video: **REPLACE_WITH_VIDEO_URL**
+- Interview videos (Question-2 & 3): https://drive.google.com/drive/folders/1sd4T0HSgzu1F-GpXRfm3sfoY0doU_vNZ?usp=drive_link
 
 ## Technologies used
 

@@ -14,5 +14,7 @@ const router = Router();
 router.post(
     "/",authenticate,authorize("organizer"),validate(createEventSchema),eventController.createEvent
 );
+router.get('/',validate(eventSearchSchema, "query"),eventController.getAllEvents);
+router.get("/:id",validate(eventIdSchema, "params"),eventController.getEventById);
 
 export default router;

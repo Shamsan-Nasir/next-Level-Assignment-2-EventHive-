@@ -4,10 +4,7 @@ import { AppError } from "../utils/AppError";
 
 type ValidationTarget = "body" | "params" | "query";
 
-export const validate = (
-    schema: ZodType,
-    target: ValidationTarget = "body"
-): RequestHandler => {
+export const validate = (schema: ZodType,target: ValidationTarget = "body"): RequestHandler => {
     return (req, res, next): void => {
         const result = schema.safeParse(req[target]);
 

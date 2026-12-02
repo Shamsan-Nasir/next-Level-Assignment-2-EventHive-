@@ -24,9 +24,7 @@ export const eventIdSchema = z.object({
         .pipe(z.number().int().positive().max(2147483647)),
 });
 
-export const eventSearchSchema = z.object({
-    search: z.string().optional(),
-});
+export const eventSearchSchema = z.object({search: z.string().optional()});
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 

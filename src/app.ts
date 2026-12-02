@@ -9,6 +9,8 @@ const app = express();
 app.use(express.json());
 
 app.use('/api/v1/auth',authRoutes)
+// app.use('/api/v1/bookings',authRoutes)
+// app.use('/api/v1/events',authRoutes)
 
 app.use((req: Request, res: Response, next:NextFunction) => {
     next(new AppError(404, "Route not found"));

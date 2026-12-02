@@ -30,7 +30,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown,req:Request, re
         return;
     }
 
-    console.error(error);
+    // console.error(error);
 
     res.status(500).json({
         success: false,
